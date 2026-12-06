@@ -70,6 +70,9 @@ public class GtmFissionReactorMod {
         // Fuel block tooltips (durability etc.) and their hazard; game-bus events.
         MinecraftForge.EVENT_BUS.addListener(GtmFissionReactorMod::onItemTooltip);
         MinecraftForge.EVENT_BUS.addListener(GtmFissionReactorMod::onPlayerTick);
+        // Fuel numbers live in data/gtmfissionreactor/fission_fuel/*.json, overridable by a pack.
+        MinecraftForge.EVENT_BUS.addListener(
+                com.gtmfissionreactor.data.FissionFuelDataLoader::register);
 
         // The fuel exchanger's translucent block overlay is client only.
         if (FMLEnvironment.dist.isClient()) {

@@ -1,8 +1,11 @@
 package com.gtmfissionreactor.block;
 
 import com.gtmfissionreactor.data.FissionFuelData;
+import com.gtmfissionreactor.data.FissionFuelDataLoader;
 import com.gtmfissionreactor.registration.ReactorRegistration;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -76,9 +79,13 @@ public class FissionFuelBlock extends Block implements EntityBlock {
         this.carcinogen = carcinogen;
     }
 
-    /** The data values of this block's stage. */
+    /** The data values of this block's stage, from the data pack entry of its fresh block. */
     public FissionFuelData values() {
-        return base == null ? defaults : defaults.scaled(factor);
+        FissionFuelBlock fresh = base == null ? this : base.get();
+        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(fresh);
+        FissionFuelData data = FissionFuelDataLoader.get(id);
+        if (data == null) data = defaults;
+        return base == null ? data : data.scaled(factor);
     }
 
     /** -1 = never consumed (fully decayed). */

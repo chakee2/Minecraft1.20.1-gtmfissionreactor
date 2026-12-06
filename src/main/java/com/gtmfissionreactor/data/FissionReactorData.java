@@ -7,5 +7,5 @@ public record FissionReactorData(double powerFactor, double heatDecayRatio, long
 
     /** The built-in values, used when the controller block has no entry. */
     public static final FissionReactorData DEFAULT =
-            new FissionReactorData(0.0000002, 0.03, 200_000, 100, 64, 100, 1.0);
+            new FissionReactorData(0.0000002, 0.03, 200, 100, 64, 100, 1.0);
 }
