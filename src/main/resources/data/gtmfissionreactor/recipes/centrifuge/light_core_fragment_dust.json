@@ -1,0 +1,63 @@
+{
+    "type":  "gtceu:centrifuge",
+    "duration":  200,
+    "tickInputs":  {
+                       "eu":  [
+                                        {
+                                            "content":  480
+                                        }
+                                    ]
+                   },
+    "inputs":  {
+                   "item":  [
+                                      {
+                                          "content":  {
+                                                          "type": "gtceu:sized", "count": 1, "ingredient": {
+                                                                             "item":  "gtmfissionreactor:light_core_fragment_dust"
+                                                                         },
+                                                          "count":  7
+                                                      }
+                                      }
+                                  ]
+               },
+    "outputs":  {
+                    "item":  [
+                                       {
+                                           "content":  {
+                                                           "type": "gtceu:sized", "count": 1, "ingredient": {
+                                                                              "item":  "gtceu:ruthenium_dust"
+                                                                          }
+                                                       }
+                                       },
+                                       {
+                                           "content":  {
+                                                           "type": "gtceu:sized", "count": 1, "ingredient": {
+                                                                              "item":  "gtceu:molybdenum_dust"
+                                                                          }
+                                                       }
+                                       },
+                                       {
+                                           "content":  {
+                                                           "type": "gtceu:sized", "count": 1, "ingredient": {
+                                                                              "item":  "gtceu:barium_dust"
+                                                                          }
+                                                       }
+                                       },
+                                       {
+                                           "content":  {
+                                                           "type": "gtceu:sized", "count": 1, "ingredient": {
+                                                                              "item":  "gtceu:rare_earth_dust"
+                                                                          }
+                                                       }
+                                       },
+                                       {
+                                           "content":  {
+                                                           "type": "gtceu:sized", "count": 1, "ingredient": {
+                                                                              "item":  "gtceu:rare_earth_dust"
+                                                                          },
+                                                           "count":  3
+                                                       }
+                                       }
+                                   ]
+                }
+}

@@ -1,0 +1,64 @@
+{
+    "type":  "gtceu:centrifuge",
+    "duration":  200,
+    "tickInputs":  {
+                       "eu":  [
+                                        {
+                                            "content":  480
+                                        }
+                                    ]
+                   },
+    "inputs":  {
+                   "item":  [
+                                      {
+                                          "content":  {
+                                                          "type": "gtceu:sized", "count": 1, "ingredient": {
+                                                                             "item":  "gtmfissionreactor:heavy_core_fragment_dust"
+                                                                         },
+                                                          "count":  7
+                                                      }
+                                      }
+                                  ]
+               },
+    "outputs":  {
+                    "item":  [
+                                       {
+                                           "content":  {
+                                                           "type": "gtceu:sized", "count": 1, "ingredient": {
+                                                                              "item":  "gtceu:iodine_dust"
+                                                                          }
+                                                       }
+                                       },
+                                       {
+                                           "content":  {
+                                                           "type": "gtceu:sized", "count": 1, "ingredient": {
+                                                                              "item":  "gtceu:yttrium_dust"
+                                                                          }
+                                                       }
+                                       },
+                                       {
+                                           "content":  {
+                                                           "type": "gtceu:sized", "count": 1, "ingredient": {
+                                                                              "item":  "gtceu:rare_earth_dust"
+                                                                          },
+                                                           "count":  3
+                                                       }
+                                       },
+                                       {
+                                           "content":  {
+                                                           "type": "gtceu:sized", "count": 1, "ingredient": {
+                                                                              "item":  "gtceu:rare_earth_dust"
+                                                                          }
+                                                       }
+                                       }
+                                   ],
+                    "fluid":  [
+                                        {
+                                            "content":  {
+                                                            "value": "gtceu:xenon",
+                                                            "amount":  1000
+                                                        }
+                                        }
+                                    ]
+                }
+}

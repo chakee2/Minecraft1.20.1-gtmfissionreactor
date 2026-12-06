@@ -1,0 +1,42 @@
+{
+    "type":  "gtceu:assembler",
+    "duration":  200,
+    "tickInputs":  {
+                       "eu":  [
+                                        {
+                                            "content":  7680
+                                        }
+                                    ]
+                   },
+    "inputs":  {
+                   "item":  [
+                                      {
+                                          "content":  {
+                                                          "type": "gtceu:sized", "count": 1, "ingredient": {
+                                                                             "item":  "gtmfissionreactor:th232_fuel_block"
+                                                                         },
+                                                          "count":  3
+                                                      }
+                                      },
+                                      {
+                                          "content":  {
+                                                          "type": "gtceu:sized", "count": 1, "ingredient": {
+                                                                             "item":  "gtceu:double_tungsten_steel_plate"
+                                                                         },
+                                                          "count":  5
+                                                      }
+                                      }
+                                  ]
+               },
+    "outputs":  {
+                    "item":  [
+                                       {
+                                           "content":  {
+                                                           "type": "gtceu:sized", "count": 1, "ingredient": {
+                                                                              "item":  "gtmfissionreactor:triple_th232_fuel_block"
+                                                                          }
+                                                       }
+                                       }
+                                   ]
+                }
+}

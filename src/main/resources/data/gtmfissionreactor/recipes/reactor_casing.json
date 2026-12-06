@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LHL",
+    "LFL",
+    "LWL"
+  ],
+  "key": {
+    "L": { "item": "gtceu:lead_plate" },
+    "H": { "tag": "forge:tools/hammers" },
+    "F": { "item": "gtceu:blue_steel_frame" },
+    "W": { "tag": "forge:tools/wrench" }
+  },
+  "result": {
+    "count": 2,
+    "item": "gtmfissionreactor:reactor_casing"
+  }
+}

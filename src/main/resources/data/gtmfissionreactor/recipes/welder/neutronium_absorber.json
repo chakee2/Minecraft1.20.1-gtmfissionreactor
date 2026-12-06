@@ -1,0 +1,42 @@
+{
+    "type":  "gtceu:assembler",
+    "duration":  240,
+    "tickInputs":  {
+                       "eu":  [
+                                        {
+                                            "content":  122880
+                                        }
+                                    ]
+                   },
+    "inputs":  {
+                   "item":  [
+                                      {
+                                          "content":  {
+                                                          "type": "gtceu:sized", "count": 1, "ingredient": {
+                                                                             "item":  "gtceu:neutronium_block"
+                                                                         },
+                                                          "count":  2
+                                                      }
+                                      },
+                                      {
+                                          "content":  {
+                                                          "type": "gtceu:sized", "count": 1, "ingredient": {
+                                                                             "item":  "gtceu:double_tritanium_plate"
+                                                                         },
+                                                          "count":  5
+                                                      }
+                                      }
+                                  ]
+               },
+    "outputs":  {
+                    "item":  [
+                                       {
+                                           "content":  {
+                                                           "type": "gtceu:sized", "count": 1, "ingredient": {
+                                                                              "item":  "gtmfissionreactor:neutronium_absorber"
+                                                                          }
+                                                       }
+                                       }
+                                   ]
+                }
+}
