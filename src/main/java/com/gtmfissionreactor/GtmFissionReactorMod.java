@@ -1,6 +1,7 @@
 package com.gtmfissionreactor;
 
 import com.gtmfissionreactor.block.FissionFuelBlock;
+import com.gtmfissionreactor.config.ReactorConfig;
 import com.gtmfissionreactor.registration.ReactorRegistration;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.HazardProperty.HazardTrigger;
@@ -20,7 +21,9 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.items.IItemHandler;
@@ -59,6 +62,10 @@ public class GtmFissionReactorMod {
 
         // Register all machines/materials.
         ReactorRegistration.init();
+
+        // Reactor numbers live in config/gtmfissionreactor-common.toml (synced to clients).
+        ModLoadingContext.get().registerConfig(
+                ModConfig.Type.COMMON, ReactorConfig.SPEC, "gtmfissionreactor-common.toml");
 
         // Put our items into GregTech's own tabs, which JEI always indexes.
         modEventBus.addListener(GtmFissionReactorMod::buildCreativeTabContents);

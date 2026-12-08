@@ -4,7 +4,7 @@ import com.gtmfissionreactor.GtmFissionReactorMod;
 import com.gtmfissionreactor.block.FissionFuelBlock;
 import com.gtmfissionreactor.block.FissionFuelBlockEntity;
 import com.gtmfissionreactor.block.NeutroniumAbsorberBlock;
-import com.gtmfissionreactor.data.FissionReactorData;
+import com.gtmfissionreactor.config.ReactorConfig;
 import com.gtmfissionreactor.registration.ReactorRegistration;
 import com.gregtechceu.gtceu.api.block.ICoilType;
 import com.gregtechceu.gtceu.api.gui.fancy.FancyMachineUIWidget;
@@ -56,20 +56,26 @@ import java.util.Locale;
  * their own remaining durability.
  *
  * While the structure is formed and work is enabled (no recipe needed), power is emitted every tick:
- * heat^3 * power_factor (5000 K -> 25k EU/t), at most what the output energy hatch can pass.
+ * heat^2 * the heat the fuel blocks add per cycle * power_factor, at most what the output energy hatch
+ * can pass. Advanced fuel has a larger heat per face, so it produces noticeably more power at the same
+ * temperature than low-grade fuel.
  *
- * Every cycle (cycleTicks = 100 ticks by default):
+ * Every cycle (configurable, 100 ticks by default):
  *
  *  - every contact face between two fuel blocks adds heat from both of its sides and each side wears
  *    the touching block down by its own loss;
  *  - a block whose durability reaches 0 turns into the next decayed stage with the inherited cap;
  *  - the heat drops by the lower of ratio * heat and the flat value;
- *  - when the heat is over the coil limit, the centre block may explode (see settleCycle).
+ *  - when the heat is over the coil limit, the centre block may explode (see settleCycle), unless
+ *    explosions are disabled in the config, in which case heat is capped at the coil limit.
+ *
+ * Reactor numbers come from config/gtmfissionreactor-common.toml; fuel numbers come from the
+ * fission_fuel data files. The heat is only kept in the placed controller, a broken controller loses it.
  */
 public class FissionReactorMachine extends WorkableElectricMultiblockMachine {
 
-    /** One settlement cycle, 5 seconds (the live numbers are in FissionReactorData.DEFAULT). */
-    public static final int CYCLE_TICKS = 100;
+    /** Heat the fuel blocks added in the last cycle; the "calorific value" of the power formula. */
+    private long fuelHeatGain;
 
     /** Total heat of the reactor. Not written to the item, so a broken controller loses its heat. */
     @Persisted(key = "Heat")
@@ -266,19 +272,21 @@ public class FissionReactorMachine extends WorkableElectricMultiblockMachine {
         }
     }
 
-    /** The power at the coil limit: the most this reactor may produce. */
+    /** The power at the coil limit with the fuel's current heat output: the most this reactor may produce. */
     public long getMaxOutputEuT() {
-        return powerForHeat(maxHeat, reactorData().powerFactor());
+        return powerForHeat(maxHeat, fuelHeatGain, ReactorConfig.powerFactor());
     }
 
-    /** Power at a given heat: heat^3 * power_factor (5000 K -> 25k EU/t). */
-    public static long powerForHeat(long heat, double powerFactor) {
-        return heat <= 0 ? 0 : (long) (Math.pow(heat, 3) * powerFactor);
+    /** Power at a given heat: heat^2 * heat added by the fuel blocks per cycle * power_factor. */
+    public static long powerForHeat(long heat, long fuelHeatGain, double powerFactor) {
+        return heat <= 0 || fuelHeatGain <= 0 ? 0
+                : (long) (Math.pow(heat, 2) * fuelHeatGain * powerFactor);
     }
 
     /** Heat left after one cycle's cooling: the lower of ratio * heat and the flat value is taken off. */
-    public static long decayHeat(long heat, FissionReactorData data) {
-        return Math.max(0, heat - Math.min(Math.round(heat * data.heatDecayRatio()), data.heatDecayFlat()));
+    public static long decayHeat(long heat) {
+        return Math.max(0, heat - Math.min(Math.round(heat * ReactorConfig.heatDecayRatio()),
+                ReactorConfig.heatDecayFlat()));
     }
 
     // ---------- Structure ----------
@@ -372,7 +380,7 @@ public class FissionReactorMachine extends WorkableElectricMultiblockMachine {
         if (!isRunning()) return;
 
         outputEuT = emitEnergy();
-        if (getOffsetTimer() % reactorData().cycleTicks() == 0) {
+        if (getOffsetTimer() % ReactorConfig.cycleTicks() == 0) {
             settleCycle();
             updateRedstoneOutput();
         }
@@ -393,7 +401,7 @@ public class FissionReactorMachine extends WorkableElectricMultiblockMachine {
 
     /** Feeds the output energy hatch with this tick's power, capped at what the hatch can pass. */
     private long emitEnergy() {
-        long euT = powerForHeat(heat, reactorData().powerFactor());
+        long euT = powerForHeat(heat, fuelHeatGain, ReactorConfig.powerFactor());
         long emitted = 0;
         for (var part : getParts()) {
             if (part.self() instanceof EnergyHatchPartMachine hatch && hatch.energyContainer.getHandlerIO() == IO.OUT) {
@@ -432,18 +440,23 @@ public class FissionReactorMachine extends WorkableElectricMultiblockMachine {
             losses.add(loss);
         }
 
-        FissionReactorData data = reactorData();
         // Coolant first, then the natural cooling of the cycle.
         long gain = Math.round(heatGain[0]);
+        fuelHeatGain = gain;
         long cooling = applyCoolant(heat + gain);
         long afterCooling = heat + gain - cooling;
-        long settled = decayHeat(afterCooling, data);
+        long settled = decayHeat(afterCooling);
+        // Without explosions the coil limit is a hard cap on the temperature.
+        if (!ReactorConfig.canExplode() && maxHeat > 0) {
+            settled = Math.min(settled, maxHeat);
+        }
+        int cycleTicks = ReactorConfig.cycleTicks();
         // Rates are shown per second, whatever the cycle length is.
         long perSecond = 20;
-        gainRate = gain * perSecond / data.cycleTicks();
-        coolingRate = cooling * perSecond / data.cycleTicks();
-        decayRate = (afterCooling - settled) * perSecond / data.cycleTicks();
-        heatRate = (settled - heat) * perSecond / data.cycleTicks();
+        gainRate = gain * perSecond / cycleTicks;
+        coolingRate = cooling * perSecond / cycleTicks;
+        decayRate = (afterCooling - settled) * perSecond / cycleTicks;
+        heatRate = (settled - heat) * perSecond / cycleTicks;
         markManagedDirty();
         setHeat(settled);
 
@@ -460,22 +473,24 @@ public class FissionReactorMachine extends WorkableElectricMultiblockMachine {
             }
         }
 
-        checkOverheat(data);
+        checkOverheat();
     }
 
     /**
      * Overheating: every Kelvin over the coil limit adds (1 / limit * factor) to the chance (per cycle)
      * that the centre block explodes. The strength is one unit per overheat_kelvin_per_power Kelvin over
-     * the limit, at least 1 and at most max_explosion_power.
+     * the limit, at least 1 and at most max_explosion_power. reactor_can_explode controls whether this
+     * explosion happens at all.
      */
-    private void checkOverheat(FissionReactorData data) {
+    private void checkOverheat() {
+        if (!ReactorConfig.canExplode()) return;
         long over = heat - maxHeat;
         if (over <= 0 || maxHeat <= 0) return;
         Level level = getLevel();
-        float chance = (float) over / maxHeat * (float) data.overheatChanceFactor();
+        float chance = (float) over / maxHeat * (float) ReactorConfig.overheatChanceFactor();
         if (level.getRandom().nextFloat() >= chance) return;
-        float power = (float) Math.min(data.maxExplosionPower(),
-                Math.max(1, over / Math.max(1, data.overheatKelvinPerPower())));
+        float power = (float) Math.min(ReactorConfig.maxExplosionPower(),
+                Math.max(1, over / Math.max(1, ReactorConfig.overheatKelvinPerPower())));
         BlockPos centre = getPos().relative(
                 RelativeDirection.BACK.getRelativeFacing(getFrontFacing(), getUpwardsFacing(), isFlipped()), 3);
         // 1.20.1 GTCEu has no GTUtil.doExplosion; use the vanilla explosion directly.
@@ -560,11 +575,6 @@ public class FissionReactorMachine extends WorkableElectricMultiblockMachine {
     private void setHeat(long value) {
         this.heat = value;
         markManagedDirty();
-    }
-
-    /** The reactor numbers (Forge 1.20.1 has no data maps, so these are the built-in values). */
-    private FissionReactorData reactorData() {
-        return FissionReactorData.DEFAULT;
     }
 
     // ---------- Overheat smoke (client) ----------

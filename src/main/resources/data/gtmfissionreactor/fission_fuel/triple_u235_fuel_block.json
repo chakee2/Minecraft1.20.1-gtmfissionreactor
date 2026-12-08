@@ -1,5 +1,5 @@
 {
-  "max_durability": 15000,
+  "max_durability": 18000,
   "heat_per_face": 4.0,
   "durability_loss": 1.0
 }
