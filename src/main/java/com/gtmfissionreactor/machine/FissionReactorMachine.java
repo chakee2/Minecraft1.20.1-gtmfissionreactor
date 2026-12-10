@@ -388,11 +388,14 @@ public class FissionReactorMachine extends WorkableElectricMultiblockMachine {
 
     /**
      * The controller screen shows the recipe logic status like every GT machine: WORKING lights it up.
-     * The reactor has no recipe, so the status follows "running" here.
+     * The reactor has no recipe, so the status follows "running" here, except that overheating uses
+     * SUSPEND to switch the front screen to its warning animation.
      */
     private void updateScreenStatus() {
         RecipeLogic.Status current = getRenderState().getValue(GTMachineModelProperties.RECIPE_LOGIC_STATUS);
-        RecipeLogic.Status wanted = isRunning() ? RecipeLogic.Status.WORKING
+        // SUSPEND drives the warning overlay on the front screen while overheated.
+        RecipeLogic.Status wanted = isFormed() && isOverheated() ? RecipeLogic.Status.SUSPEND
+                : isRunning() ? RecipeLogic.Status.WORKING
                 : current == RecipeLogic.Status.WORKING ? RecipeLogic.Status.IDLE : current;
         if (wanted != current) {
             setRenderState(getRenderState().setValue(GTMachineModelProperties.RECIPE_LOGIC_STATUS, wanted));
